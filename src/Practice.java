@@ -1,5 +1,7 @@
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -33,7 +35,7 @@ public class Practice {
     Set<Vertex<Integer>> visited = new HashSet<>(); // initialize visited set
     return oddVertices(starting, visited); // helper method
     */
-    throw new UnsupportedOperationException("Not implemented");
+    return oddVertices(starting, new HashSet<>());
   }
 
   public static int oddVertices(Vertex<Integer> current, Set<Vertex<Integer>> visited){
@@ -60,7 +62,24 @@ public class Practice {
     // step 5: default return
     return count;
     */
-    throw new UnsupportedOperationException("Not implemented");
+
+    if (current == null) return 0;
+
+    int count = 0;
+    Deque<Vertex<Integer>> pending = new ArrayDeque<>();
+    pending.push(current);
+
+    while (!pending.isEmpty()) {
+      Vertex<Integer> vertex = pending.pop();
+      if (!visited.add(vertex)) continue;
+
+      if (vertex.data % 2 != 0) count++;
+      for (Vertex<Integer> neighbor : vertex.neighbors) {
+        if (neighbor != null) pending.push(neighbor);
+      }
+    }
+
+    return count;
   }
 
   /**
@@ -82,7 +101,7 @@ public class Practice {
    * @return a sorted list of all reachable vertex values by 
    */
   public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    /*
+    
     List<Integer> result = new ArrayList<>();
     Set<Vertex<Integer>> visited = new HashSet<>();
 
@@ -90,8 +109,6 @@ public class Practice {
     listOfVertices(starting, visited, result);
     Collections.sort(result);
     return result;
-    */
-    throw new UnsupportedOperationException("Not implemented");
   }
 
   private static void listOfVertices(Vertex<Integer> current, Set<Vertex<Integer>> visited, List<Integer> result){
@@ -107,7 +124,20 @@ public class Practice {
       listOfVertices(neighbor,visited,result);
     }
     */
-    throw new UnsupportedOperationException("Not implemented");
+
+    if (current == null) return;
+
+    Deque<Vertex<Integer>> pending = new ArrayDeque<>();
+    pending.push(current);
+    while (!pending.isEmpty()) {
+      Vertex<Integer> vertex = pending.pop();
+      if (!visited.add(vertex)) continue;
+
+      result.add(vertex.data);
+      for (Vertex<Integer> neighbor : vertex.neighbors) {
+        if (neighbor != null) pending.push(neighbor);
+      }
+    }
   }
 
   /**
@@ -136,7 +166,12 @@ public class Practice {
     Collections.sort(result);
     return result;
     */
-    throw new UnsupportedOperationException("Not implemented");
+    List<Integer> result = new ArrayList<>();
+    if (!graph.containsKey(starting)) return result;
+
+    dfs(graph, starting, new HashSet<>(), result);
+    Collections.sort(result);
+    return result;
   }
 
   private static void dfs(Map<Integer, Set<Integer>> graph, int current, Set<Integer> visited, List<Integer> result) {
@@ -154,7 +189,21 @@ public class Practice {
       dfs(graph,neighbor,visited,result);
     }
     */
-    throw new UnsupportedOperationException("Not implemented");
+
+    Deque<Integer> pending = new ArrayDeque<>();
+    pending.push(current);
+    while (!pending.isEmpty()) {
+      int vertex = pending.pop();
+      if (!visited.add(vertex)) continue;
+
+      result.add(vertex);
+      Set<Integer> neighbors = graph.get(vertex);
+      if (neighbors == null) continue;
+
+      for (int neighbor : neighbors) {
+        pending.push(neighbor);
+      }
+    }
   }
 
   /**
@@ -179,7 +228,8 @@ public class Practice {
 
     return reachable(v1, v2, new HashSet<>()) && reachable(v2, v1, new HashSet<>());
     */
-    throw new UnsupportedOperationException("Not implemented");
+    if (v1 == null || v2 == null) return false;
+    return reachable(v1, v2, new HashSet<>()) && reachable(v2, v1, new HashSet<>());
   }
 
   private static <T> boolean reachable(Vertex<T> current, Vertex<T> target, Set<Vertex<T>> visited) {
@@ -199,7 +249,20 @@ public class Practice {
 
     return false;
     */
-    throw new UnsupportedOperationException("Not implemented");
+
+    Deque<Vertex<T>> pending = new ArrayDeque<>();
+    pending.push(current);
+    while (!pending.isEmpty()) {
+      Vertex<T> vertex = pending.pop();
+      if (vertex == target) return true;
+      if (!visited.add(vertex)) continue;
+
+      for (Vertex<T> neighbor : vertex.neighbors) {
+        if (neighbor != null) pending.push(neighbor);
+      }
+    }
+
+    return false;
   }
 
   /**
@@ -220,7 +283,9 @@ public class Practice {
     if(!graph.containsKey(starting) || !graph.containsKey(ending)) return false;
     return positivePath(graph, starting, ending, new HashSet<>());
     */
-    throw new UnsupportedOperationException("Not implemented");
+    if (starting <= 0 || ending <= 0) return false;
+    if (!graph.containsKey(starting) || !graph.containsKey(ending)) return false;
+    return positivePath(graph, starting, ending, new HashSet<>());
   }
 
   private static boolean positivePath(Map<Integer, Set<Integer>> graph, int current, int ending, Set<Integer> visited){
@@ -241,7 +306,23 @@ public class Practice {
     }
     return false;
     */
-    throw new UnsupportedOperationException("Not implemented");
+
+    Deque<Integer> pending = new ArrayDeque<>();
+    pending.push(current);
+    while (!pending.isEmpty()) {
+      int vertex = pending.pop();
+      if (vertex <= 0) continue;
+      if (vertex == ending) return true;
+      if (!visited.add(vertex)) continue;
+
+      Set<Integer> neighbors = graph.get(vertex);
+      if (neighbors == null) continue;
+      for (int neighbor : neighbors) {
+        pending.push(neighbor);
+      }
+    }
+
+    return false;
   }
 
   /**
@@ -259,7 +340,8 @@ public class Practice {
 
     return connectionsAtCompany(person, companyName, new HashSet<>());
     */
-    throw new UnsupportedOperationException("Not implemented");
+    if (person == null) return false;
+    return connectionsAtCompany(person, companyName, new HashSet<>());
   }
   
   private static boolean connectionsAtCompany(Professional current, String companyName, Set<Professional> visited){
@@ -282,7 +364,21 @@ public class Practice {
 
     return false;
     */
-    throw new UnsupportedOperationException("Not implemented");
+    if (current == null) return false;
+
+    Deque<Professional> pending = new ArrayDeque<>();
+    pending.push(current);
+    while (!pending.isEmpty()) {
+      Professional professional = pending.pop();
+      if (!visited.add(professional)) continue;
+
+      if (professional.getCompany().equals(companyName)) return true;
+      for (Professional neighbor : professional.getConnections()) {
+        if (neighbor != null) pending.push(neighbor);
+      }
+    }
+
+    return false;
   }
 
   /**
